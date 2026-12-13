@@ -1,6 +1,6 @@
 # Práctica Diseño y Pruebas Unitarias — Supervisar tratamiento
 
-Ingeniería de Software, curso 2025/2026. El enunciado está en [`docs/EnunciadoPractica-Testing.pdf`](docs/EnunciadoPractica-Testing.pdf).
+Ingeniería de Software, curso 2026/2027. El enunciado está en [`docs/EnunciadoPractica-Testing.pdf`](docs/EnunciadoPractica-Testing.pdf).
 
 ## Estructura
 
