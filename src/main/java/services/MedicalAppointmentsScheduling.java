@@ -1,6 +1,7 @@
 package services; // Package for involved services
 
 import data.HealthCardID;
+import exceptions.BadMedicalAppointmentException;
 
 import java.net.ConnectException;
 import java.time.LocalTime;
