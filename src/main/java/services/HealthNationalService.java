@@ -22,7 +22,7 @@ public interface HealthNationalService {
             AnyCurrentPrescriptionException;
 
     MedicalPrescription sendHistoryAndPrescription(HealthCardID cip,
-            History hce, String illness, MedicalPrescription mPresc)
+            MedicalHistory hce, String illness, MedicalPrescription mPresc)
             throws IncorrectMedicalPrescriptionException,
             HealthCardIDException, AnyCurrentPrescriptionException,
             ConnectException;
