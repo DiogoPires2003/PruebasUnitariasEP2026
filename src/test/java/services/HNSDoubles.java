@@ -122,4 +122,45 @@ public final class HNSDoubles {
             throw new AnyCurrentPrescriptionException("No active prescription for " + illness);
         }
     }
+
+    // ---------- Failures while sending (sendHistoryAndPrescription) ----------
+
+    public static class SendConnectFails extends OK {
+        public SendConnectFails(MedicalHistory h, MedicalPrescription p) { super(h, p); }
+        @Override
+        public MedicalPrescription sendHistoryAndPrescription(HealthCardID cip,
+                MedicalHistory hce, String illness, MedicalPrescription mPresc)
+                throws ConnectException {
+            throw new ConnectException("Network failure");
+        }
+    }
+
+    public static class SendUnknownCip extends OK {
+        public SendUnknownCip(MedicalHistory h, MedicalPrescription p) { super(h, p); }
+        @Override
+        public MedicalPrescription sendHistoryAndPrescription(HealthCardID cip,
+                MedicalHistory hce, String illness, MedicalPrescription mPresc)
+                throws HealthCardIDException {
+            throw new HealthCardIDException("Patient not registered in the HNS");
+        }
+    }
+
+    public static class SendNoCurrentPrescription extends OK {
+        public SendNoCurrentPrescription(MedicalHistory h, MedicalPrescription p) { super(h, p); }
+        @Override
+        public MedicalPrescription sendHistoryAndPrescription(HealthCardID cip,
+                MedicalHistory hce, String illness, MedicalPrescription mPresc)
+                throws AnyCurrentPrescriptionException {
+            throw new AnyCurrentPrescriptionException("No active prescription for " + illness);
+        }
+    }
+
+    public static class SendIncorrectPrescription extends OK {
+        public SendIncorrectPrescription(MedicalHistory h, MedicalPrescription p) { super(h, p); }
+        @Override
+        public MedicalPrescription generateTreatmCodeAndRegister(MedicalPrescription ePresc)
+                throws IncorrectMedicalPrescriptionException {
+            throw new IncorrectMedicalPrescriptionException("The HNS cannot validate the prescription");
+        }
+    }
 }
