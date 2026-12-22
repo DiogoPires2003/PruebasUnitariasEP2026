@@ -1,6 +1,7 @@
 package medicalconsultation;
 
 import data.HealthCardID;
+import exceptions.IncorrectParametersException;
 
 public class MedicalHistory {// A class that represents a medical history
 
