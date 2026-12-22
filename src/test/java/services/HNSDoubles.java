@@ -77,4 +77,49 @@ public final class HNSDoubles {
             return registeredPrescription != null ? registeredPrescription : ePresc;
         }
     }
+
+    // ---------- Failures while downloading (initRevision) ----------
+
+    public static class HistoryConnectFails extends OK {
+        public HistoryConnectFails() { super(null, null); }
+        @Override
+        public MedicalHistory getMedicalHistory(HealthCardID cip) throws ConnectException {
+            throw new ConnectException("Network failure");
+        }
+    }
+
+    public static class HistoryUnknownCip extends OK {
+        public HistoryUnknownCip() { super(null, null); }
+        @Override
+        public MedicalHistory getMedicalHistory(HealthCardID cip) throws HealthCardIDException {
+            throw new HealthCardIDException("Patient not registered in the HNS");
+        }
+    }
+
+    public static class PrescriptionConnectFails extends OK {
+        public PrescriptionConnectFails(MedicalHistory history) { super(history, null); }
+        @Override
+        public MedicalPrescription getMedicalPrescription(HealthCardID cip, String illness)
+                throws ConnectException {
+            throw new ConnectException("Network failure");
+        }
+    }
+
+    public static class PrescriptionUnknownCip extends OK {
+        public PrescriptionUnknownCip(MedicalHistory history) { super(history, null); }
+        @Override
+        public MedicalPrescription getMedicalPrescription(HealthCardID cip, String illness)
+                throws HealthCardIDException {
+            throw new HealthCardIDException("Patient not registered in the HNS");
+        }
+    }
+
+    public static class NoCurrentPrescription extends OK {
+        public NoCurrentPrescription(MedicalHistory history) { super(history, null); }
+        @Override
+        public MedicalPrescription getMedicalPrescription(HealthCardID cip, String illness)
+                throws AnyCurrentPrescriptionException {
+            throw new AnyCurrentPrescriptionException("No active prescription for " + illness);
+        }
+    }
 }
