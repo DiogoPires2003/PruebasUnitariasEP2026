@@ -20,5 +20,15 @@ public class MedicalHistory {// A class that represents a medical history
 
     public void setNewDoctor (int mshN) { /* . . . */ } // Modifies the family doctor for patient
 
-    // ???   // the getters
+
+    //Getters
+    public HealthCardID getCip() {
+        return cip;
+    }
+    public int getMembShipNumb() {
+        return membShipNumb;
+    }
+    public String getHistory() {
+        return history;
+    }
 }

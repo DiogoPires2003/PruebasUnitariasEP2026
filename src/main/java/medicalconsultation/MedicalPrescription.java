@@ -4,6 +4,10 @@ import data.DigitalSignature;
 import data.HealthCardID;
 import data.ProductID;
 import data.ePrescripCode;
+import exceptions.IncorrectParametersException;
+import exceptions.IncorrectTakingGuidelinesException;
+import exceptions.ProductAlreadyInPrescriptionException;
+import exceptions.ProductNotInPrescriptionException;
 
 import java.util.Date;
 
@@ -30,7 +34,7 @@ public class MedicalPrescription {// A class that represents medical prescriptio
         // Makes some inicialization
     public void addLine(ProductID prodID, String[] instruct, int qt)
                         throws ProductAlreadyInPrescriptionException,
-                        IncorrectTakingGuidelinesException { /* . . . */ }
+            IncorrectTakingGuidelinesException { /* . . . */ }
     public void modifyDoseInLine(ProductID prodID, float newDose)
                         throws ProductNotInPrescriptionException { /* . . . */ }
     public void removeLine(ProductID prodID)
