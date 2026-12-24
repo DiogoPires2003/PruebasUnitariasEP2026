@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class MedicalHistoryTest {
+class MedicalHistoryTest implements PatientDocumentTest {
 
     private HealthCardID cip;
     private MedicalHistory hce;
@@ -18,22 +18,16 @@ class MedicalHistoryTest {
         hce = new MedicalHistory(cip, 1234);
     }
 
+    @Override
+    public Object create(HealthCardID cip, int mSHn) throws IncorrectParametersException {
+        return new MedicalHistory(cip, mSHn);
+    }
+
     @Test
     void constructorInitializesAttributes() {
         assertEquals(cip, hce.getCip());
         assertEquals(1234, hce.getMembShipNumb());
         assertEquals("", hce.getHistory());
-    }
-
-    @Test
-    void constructorNullCip() {
-        assertThrows(IncorrectParametersException.class, () -> new MedicalHistory(null, 1234));
-    }
-
-    @Test
-    void constructorWrongMembershipNumber() {
-        assertThrows(IncorrectParametersException.class, () -> new MedicalHistory(cip, 0));
-        assertThrows(IncorrectParametersException.class, () -> new MedicalHistory(cip, -5));
     }
 
     @Test
