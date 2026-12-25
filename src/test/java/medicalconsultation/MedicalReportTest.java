@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class MedicalReportTest {
+class MedicalReportTest implements IllnessDocumentTest {
 
     private static final String ILLNESS = "diabetes";
 
@@ -20,6 +20,12 @@ class MedicalReportTest {
         report = new MedicalReport(cip, 1234, ILLNESS);
     }
 
+    @Override
+    public Object create(HealthCardID cip, int mSHn, String illness)
+            throws IncorrectParametersException {
+        return new MedicalReport(cip, mSHn, illness);
+    }
+
     @Test
     void constructorInitializesAttributes() {
         assertEquals(cip, report.getCip());
@@ -29,28 +35,6 @@ class MedicalReportTest {
         assertNull(report.getResultsAssesm());
         assertNull(report.getResultsGraphic());
         assertNull(report.getOtherObserv());
-    }
-
-    @Test
-    void constructorNullCip() {
-        assertThrows(IncorrectParametersException.class,
-                () -> new MedicalReport(null, 1234, ILLNESS));
-    }
-
-    @Test
-    void constructorWrongMembershipNumber() {
-        assertThrows(IncorrectParametersException.class,
-                () -> new MedicalReport(cip, 0, ILLNESS));
-        assertThrows(IncorrectParametersException.class,
-                () -> new MedicalReport(cip, -1, ILLNESS));
-    }
-
-    @Test
-    void constructorWrongIllness() {
-        assertThrows(IncorrectParametersException.class,
-                () -> new MedicalReport(cip, 1234, null));
-        assertThrows(IncorrectParametersException.class,
-                () -> new MedicalReport(cip, 1234, " "));
     }
 
     @Test

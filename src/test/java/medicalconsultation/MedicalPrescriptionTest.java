@@ -35,41 +35,23 @@ class MedicalPrescriptionTest {
     }
 
     @Nested
-    class Constructor {
+    class Constructor implements IllnessDocumentTest {
+        @Override
+        public Object create(HealthCardID cip, int mSHn, String illness)
+                throws IncorrectParametersException {
+            return new MedicalPrescription(cip, mSHn, illness);
+        }
+
         @Test
         void initializesAttributes() {
             assertEquals(cip, presc.getCip());
             assertEquals(1234, presc.getMembShipNumb());
-            assertEquals(ILLNESS, presc.getIllness());
+            assertEquals(MedicalPrescriptionTest.ILLNESS, presc.getIllness());
             assertNull(presc.getPrescCode());
             assertNull(presc.getPrescDate());
             assertNull(presc.getEndDate());
             assertNull(presc.geteSign());
             assertTrue(presc.getLines().isEmpty());
-        }
-
-        @Test
-        void nullCip() {
-            assertThrows(IncorrectParametersException.class,
-                    () -> new MedicalPrescription(null, 1234, ILLNESS));
-        }
-
-        @Test
-        void wrongMembershipNumber() {
-            assertThrows(IncorrectParametersException.class,
-                    () -> new MedicalPrescription(cip, 0, ILLNESS));
-            assertThrows(IncorrectParametersException.class,
-                    () -> new MedicalPrescription(cip, -1, ILLNESS));
-        }
-
-        @Test
-        void wrongIllness() {
-            assertThrows(IncorrectParametersException.class,
-                    () -> new MedicalPrescription(cip, 1234, null));
-            assertThrows(IncorrectParametersException.class,
-                    () -> new MedicalPrescription(cip, 1234, ""));
-            assertThrows(IncorrectParametersException.class,
-                    () -> new MedicalPrescription(cip, 1234, "  "));
         }
     }
 
