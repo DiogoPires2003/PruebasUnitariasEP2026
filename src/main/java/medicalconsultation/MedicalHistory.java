@@ -12,13 +12,37 @@ public class MedicalHistory {// A class that represents a medical history
     private String history;   // the diverse annotations in the patient's HCE
 
     public MedicalHistory (HealthCardID cip, int memberShipNum)
-                            throws IncorrectParametersException { /* . . . */ }
-        // Makes some inicialization
+                            throws IncorrectParametersException {
+        if (cip == null) throw new IncorrectParametersException("cip is null");
+        if (memberShipNum <= 0)
+            throw new IncorrectParametersException("membership number must be positive");
+        this.cip = cip;
+        this.membShipNumb = memberShipNum;
+        this.history = "";
+    }
 
-    public void addMedicalHistoryAnnotations (String annot) { /* . . . */ }
-                                // Adds new annotations to the patient history
+    public void addMedicalHistoryAnnotations (String annot) {
+        if (annot == null || annot.isBlank()) return;
+        history = history.isEmpty() ? annot : history + "\n" + annot;
+    }
 
-    public void setNewDoctor (int mshN) { /* . . . */ } // Modifies the family doctor for patient
+    public void setNewDoctor (int mshN) { this.membShipNumb = mshN; }
 
-    // ???   // the getters
+
+    //Getters
+    public HealthCardID getCip() {
+        return cip;
+    }
+    public int getMembShipNumb() {
+        return membShipNumb;
+    }
+    public String getHistory() {
+        return history;
+    }
+
+    @Override
+    public String toString() {
+        return "MedicalHistory{cip=" + cip + ", doctor=" + membShipNumb
+                + ", history='" + history + "'}";
+    }
 }
