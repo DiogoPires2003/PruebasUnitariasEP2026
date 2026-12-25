@@ -2,6 +2,7 @@ package medicalconsultation;
 
 import data.HealthCardID;
 import data.ProductID;
+import exceptions.*;
 
 import java.net.ConnectException;
 import java.time.LocalTime;
@@ -17,7 +18,7 @@ public class ConsultationTerminal {
 
     public void initRevision(HealthCardID cip, String illness)
                 throws ConnectException, HealthCardIDException,
-                AnyCurrentPrescriptionException { /* . . . */ }
+            AnyCurrentPrescriptionException { /* . . . */ }
 
     // En el enunciado aparece como: getLastDiagnTest(){ . . . } throws MedicalReportCorruptedException;
     public void getLastDiagnTest() throws MedicalReportCorruptedException { /* . . . */ }
@@ -30,7 +31,7 @@ public class ConsultationTerminal {
 
     public void enterMedicineWithGuidelines(ProductID prodID, String[] instruct,
                 int qt) throws ProductAlreadyInPrescriptionException,
-                IncorrectTakingGuidelinesException { /* . . . */ }
+            IncorrectTakingGuidelinesException { /* . . . */ }
 
     public void modifyDoseInLine(ProductID prodID, float newDose)
                 throws ProductNotInPrescriptionException { /* . . . */ }
