@@ -361,14 +361,14 @@ class ConsultationTerminalTest {
             assertThrows(IncorrectEndingDateException.class, () -> ct.enterTreatmentEndingDate(daysFromNow(-5)));
             assertThrows(IncorrectEndingDateException.class, () -> ct.enterTreatmentEndingDate(new Date()));
             assertThrows(IncorrectEndingDateException.class,
-                    () -> ct.enterTreatmentEndingDate(daysFromNow(ConsultationTerminal.MIN_TREATMENT_DAYS - 1)));
+                    () -> ct.enterTreatmentEndingDate(daysFromNow(EndingDatePolicy.MIN_TREATMENT_DAYS - 1)));
             assertNull(presc.getEndDate());
         }
 
         @Test
         void minimumPeriodAccepted() throws Exception {
             startEdition();
-            ct.enterTreatmentEndingDate(daysFromNow(ConsultationTerminal.MIN_TREATMENT_DAYS + 1));
+            ct.enterTreatmentEndingDate(daysFromNow(EndingDatePolicy.MIN_TREATMENT_DAYS + 1));
             assertNotNull(presc.getEndDate());
         }
 

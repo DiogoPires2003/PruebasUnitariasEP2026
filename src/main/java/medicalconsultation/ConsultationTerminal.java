@@ -13,11 +13,6 @@ import java.util.Date;
 
 public class ConsultationTerminal {
 
-    /** Minimum length of a new treatment period, in days */
-    public static final int MIN_TREATMENT_DAYS = 7;
-
-    private static final long DAY_MILLIS = 24L * 60 * 60 * 1000;
-
     /** Steps of the use case, used to check the preconditions of each input event */
     private enum State {
         IDLE, IN_REVISION, EDITING_PRESCRIPTION, PRESCRIPTION_EDITED,
@@ -48,7 +43,7 @@ public class ConsultationTerminal {
     // Input events
 
     public void initRevision(HealthCardID cip, String illness)
-                throws ConnectException, HealthCardIDException,
+            throws ConnectException, HealthCardIDException,
             AnyCurrentPrescriptionException {
         MedicalHistory history = hns.getMedicalHistory(cip);
         MedicalPrescription prescription = hns.getMedicalPrescription(cip, illness);
@@ -91,7 +86,7 @@ public class ConsultationTerminal {
     }
 
     public void enterMedicineWithGuidelines(ProductID prodID, String[] instruct,
-                int qt) throws ProductAlreadyInPrescriptionException,
+                                            int qt) throws ProductAlreadyInPrescriptionException,
             IncorrectTakingGuidelinesException, ProceduralException {
         checkEditing();
         createMedPrescriptionLine(prodID, instruct, qt);
@@ -99,14 +94,14 @@ public class ConsultationTerminal {
     }
 
     public void modifyDoseInLine(ProductID prodID, float newDose)
-                throws ProductNotInPrescriptionException, ProceduralException {
+            throws ProductNotInPrescriptionException, ProceduralException {
         checkEditing();
         mPresc.modifyDoseInLine(prodID, newDose);
         System.out.println(mPresc.getLine(prodID));
     }
 
     public void removeLine(ProductID prodID) throws
-                ProductNotInPrescriptionException, ProceduralException {
+            ProductNotInPrescriptionException, ProceduralException {
         checkEditing();
         if (!mPresc.containsLine(prodID))
             throw new ProductNotInPrescriptionException(prodID + " not in prescription");
@@ -129,7 +124,7 @@ public class ConsultationTerminal {
     }
 
     public void enterTreatmentEndingDate(Date date) throws
-                IncorrectEndingDateException, ProceduralException {
+            IncorrectEndingDateException, ProceduralException {
         checkEditing();
         if (treatmentPeriodSet) throw new ProceduralException("Treatment period already set");
         setPrescDateAndEndDate(date);
@@ -152,9 +147,9 @@ public class ConsultationTerminal {
     }
 
     public MedicalPrescription sendHistoryAndPrescription()
-                throws ConnectException, HealthCardIDException,
-                AnyCurrentPrescriptionException,
-                IncorrectMedicalPrescriptionException, ProceduralException {
+            throws ConnectException, HealthCardIDException,
+            AnyCurrentPrescriptionException,
+            IncorrectMedicalPrescriptionException, ProceduralException {
         checkState(State.SIGNED, "Prescription not signed yet");
         mPresc = hns.sendHistoryAndPrescription(cip, hce, illness, mPresc);
         state = State.VALIDATED;
@@ -172,9 +167,9 @@ public class ConsultationTerminal {
     }
 
     public void setNextRevision(Date d, LocalTime h, int mSHn,
-                HealthCardID cip, String ill)
-                throws ConnectException,
-                BadMedicalAppointmentException, ProceduralException {
+                                HealthCardID cip, String ill)
+            throws ConnectException,
+            BadMedicalAppointmentException, ProceduralException {
         checkState(State.SCHEDULING, "Medical scheduling not accessed");
         scheduling.setNextRevision(d, h, mSHn, cip, ill);
         state = State.SCHEDULED;
@@ -193,10 +188,10 @@ public class ConsultationTerminal {
         treatmentPeriodSet = false;
     }
 
-        // internal operations
+    // internal operations
 
     private void createMedPrescriptionLine(ProductID prodID,
-            String[] instruct, int qt)
+                                           String[] instruct, int qt)
             throws ProductAlreadyInPrescriptionException,
             IncorrectTakingGuidelinesException {
         mPresc.addLine(prodID, instruct, qt);
@@ -205,10 +200,7 @@ public class ConsultationTerminal {
     private void setPrescDateAndEndDate(Date date)
             throws IncorrectEndingDateException {
         Date now = new Date();
-        if (date == null) throw new IncorrectEndingDateException("Ending date is null");
-        if (date.getTime() < now.getTime() + MIN_TREATMENT_DAYS * DAY_MILLIS)
-            throw new IncorrectEndingDateException(
-                    "Ending date must be at least " + MIN_TREATMENT_DAYS + " days from today");
+        EndingDatePolicy.check(date, now);
         mPresc.setPrescDate(now);
         mPresc.setEndDate(date);
         treatmentPeriodSet = true;
