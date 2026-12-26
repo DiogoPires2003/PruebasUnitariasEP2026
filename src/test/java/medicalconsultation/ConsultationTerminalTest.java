@@ -71,8 +71,8 @@ class ConsultationTerminalTest {
         startRevision();
         ct.getLastDiagnTest();
         ct.enterDiagnTestAssess("Results show a slight improvement");
-        ct.enterMedicalAssessInHistory("Patient feels better");
         ct.initMedicalPrescriptionEdition();
+        ct.enterMedicalAssessInHistory("Patient feels better");
     }
 
     private void finishEdition() throws Exception {
@@ -176,9 +176,10 @@ class ConsultationTerminalTest {
         }
 
         @Test
-        void assessWithoutReport() throws Exception {
+        void assessWithoutOpeningReport() throws Exception {
             startRevision();
-            assertThrows(ProceduralException.class, () -> ct.enterDiagnTestAssess("assess"));
+            ct.enterDiagnTestAssess("Results reviewed");
+            assertEquals("Results reviewed", hce.getHistory());
         }
 
         @Test
@@ -207,8 +208,16 @@ class ConsultationTerminalTest {
         }
 
         @Test
-        void addedInRevision() throws Exception {
+        void beforeEdition() throws Exception {
             startRevision();
+            assertThrows(ProceduralException.class, () -> ct.enterMedicalAssessInHistory("assess"));
+            assertEquals("", hce.getHistory());
+        }
+
+        @Test
+        void addedInEdition() throws Exception {
+            startRevision();
+            ct.initMedicalPrescriptionEdition();
             ct.enterMedicalAssessInHistory("Patient feels better");
             assertEquals("Patient feels better", hce.getHistory());
         }

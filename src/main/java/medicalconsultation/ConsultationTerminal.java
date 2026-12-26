@@ -67,15 +67,12 @@ public class ConsultationTerminal {
 
     public void enterDiagnTestAssess(String assessTest) throws ProceduralException {
         checkState(State.IN_REVISION, "No revision in progress");
-        if (mReport == null) throw new ProceduralException("No diagnostic test report opened");
         hce.addMedicalHistoryAnnotations(assessTest);
         System.out.println(hce);
     }
 
-    // Allowed before and during the prescription edition (the contract asks for the latter)
     public void enterMedicalAssessInHistory(String assess) throws ProceduralException {
-        if (state != State.IN_REVISION && state != State.EDITING_PRESCRIPTION)
-            throw new ProceduralException("No revision in progress");
+        checkEditing();
         hce.addMedicalHistoryAnnotations(assess);
         System.out.println(hce);
     }
