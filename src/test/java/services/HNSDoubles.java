@@ -1,6 +1,7 @@
 package services;
 
 import data.HealthCardID;
+import data.ePrescripCode;
 import exceptions.AnyCurrentPrescriptionException;
 import exceptions.HealthCardIDException;
 import exceptions.IncorrectMedicalPrescriptionException;
@@ -20,6 +21,9 @@ public final class HNSDoubles {
 
     /** Success scenario: returns the preset history/prescription and records what was sent. */
     public static class OK implements HealthNationalService {
+        /** Treatment code assigned when no registered prescription is given */
+        public static final String TREATMENT_CODE = "9999000011112222";
+
         private final MedicalHistory history;
         private final MedicalPrescription prescription;
         private final MedicalPrescription registeredPrescription;
@@ -32,7 +36,8 @@ public final class HNSDoubles {
 
         /**
          * @param registeredPrescription the prescription returned by the HNS once
-         *        the treatment code has been generated (null: return the one sent)
+         *        the treatment code has been generated (null: the one sent, with
+         *        TREATMENT_CODE assigned)
          */
         public OK(MedicalHistory history, MedicalPrescription prescription,
                   MedicalPrescription registeredPrescription) {
@@ -74,7 +79,13 @@ public final class HNSDoubles {
         public MedicalPrescription generateTreatmCodeAndRegister(MedicalPrescription ePresc)
                 throws IncorrectMedicalPrescriptionException, HealthCardIDException,
                 AnyCurrentPrescriptionException, ConnectException {
-            return registeredPrescription != null ? registeredPrescription : ePresc;
+            if (registeredPrescription != null) return registeredPrescription;
+            try {
+                ePresc.setPrescCode(new ePrescripCode(TREATMENT_CODE));
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+            return ePresc;
         }
     }
 

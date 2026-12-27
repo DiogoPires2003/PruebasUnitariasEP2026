@@ -440,10 +440,19 @@ class ConsultationTerminalTest {
             MedicalPrescription result = ct.sendHistoryAndPrescription();
             assertSame(registered, result);
             assertSame(registered, ct.getMedicalPrescription());
+            assertNotNull(result.getPrescCode());
             assertEquals(cip, hns.sentCip);
             assertSame(hce, hns.sentHistory);
             assertEquals(ILLNESS, hns.sentIllness);
             assertSame(presc, hns.sentPrescription);
+        }
+
+        @Test
+        void treatmentCodeAssignedByHns() throws Exception {
+            ct.setHealthNationalService(new HNSDoubles.OK(hce, presc));
+            sign();
+            MedicalPrescription result = ct.sendHistoryAndPrescription();
+            assertEquals(new ePrescripCode(HNSDoubles.OK.TREATMENT_CODE), result.getPrescCode());
         }
 
         @Test
