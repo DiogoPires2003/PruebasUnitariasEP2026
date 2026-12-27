@@ -54,7 +54,7 @@ public class MedicalPrescription {// A class that represents medical prescriptio
         if (lines.containsKey(prodID))
             throw new ProductAlreadyInPrescriptionException(prodID + " already in prescription");
         if (qt <= 0) throw new IncorrectTakingGuidelinesException("quantity must be positive");
-        lines.put(prodID, new MedicalPrescriptionLine(prodID, parseGuideline(instruct), qt));
+        lines.put(prodID, new MedicalPrescriptionLine(prodID, TakingGuidelineParser.parse(instruct), qt));
     }
 
     public void modifyDoseInLine(ProductID prodID, float newDose)
@@ -74,26 +74,6 @@ public class MedicalPrescription {// A class that represents medical prescriptio
         if (line == null)
             throw new ProductNotInPrescriptionException(prodID + " not in prescription");
         return line;
-    }
-
-    private static TakingGuideline parseGuideline(String[] instruct)
-                        throws IncorrectTakingGuidelinesException {
-        if (instruct == null || instruct.length < 5 || instruct.length > 6)
-            throw new IncorrectTakingGuidelinesException("incomplete taking guidelines");
-        try {
-            dayMoment moment = dayMoment.valueOf(instruct[0].trim().toUpperCase());
-            float duration = Float.parseFloat(instruct[1].trim());
-            float dose = Float.parseFloat(instruct[2].trim());
-            float freq = Float.parseFloat(instruct[3].trim());
-            FqUnit unit = FqUnit.valueOf(instruct[4].trim().toUpperCase());
-            if (duration <= 0 || dose <= 0 || freq <= 0)
-                throw new IncorrectTakingGuidelinesException("values must be positive");
-            String instructions = instruct.length == 6 ? instruct[5] : null;
-            return new TakingGuideline(moment, duration, dose, freq, unit, instructions);
-        } catch (IllegalArgumentException | NullPointerException e) {
-            // NumberFormatException is an IllegalArgumentException
-            throw new IncorrectTakingGuidelinesException("wrong taking guidelines format");
-        }
     }
 
     // Getters and setters
