@@ -71,8 +71,8 @@ class ConsultationTerminalTest {
         startRevision();
         ct.getLastDiagnTest();
         ct.enterDiagnTestAssess("Results show a slight improvement");
-        ct.initMedicalPrescriptionEdition();
         ct.enterMedicalAssessInHistory("Patient feels better");
+        ct.initMedicalPrescriptionEdition();
     }
 
     private void finishEdition() throws Exception {
@@ -208,10 +208,10 @@ class ConsultationTerminalTest {
         }
 
         @Test
-        void beforeEdition() throws Exception {
+        void addedBeforeEdition() throws Exception {
             startRevision();
-            assertThrows(ProceduralException.class, () -> ct.enterMedicalAssessInHistory("assess"));
-            assertEquals("", hce.getHistory());
+            ct.enterMedicalAssessInHistory("Patient feels better");
+            assertEquals("Patient feels better", hce.getHistory());
         }
 
         @Test
@@ -560,6 +560,38 @@ class ConsultationTerminalTest {
             assertThrows(ProceduralException.class,
                     () -> ct.setNextRevision(nextDay, hour, DOCTOR, cip, ILLNESS));
         }
+    }
+
+    // ---------- Whole use case in the order of the DSS ----------
+
+    @Test
+    void wholeUseCaseInDssOrder() throws Exception {
+        ct.initRevision(cip, ILLNESS);                                      // 1
+        ct.getLastDiagnTest();                                              // 7
+        ct.enterDiagnTestAssess("Results show a slight improvement");       // 8
+        ct.enterMedicalAssessInHistory("Patient feels better");             // 9
+        ct.initMedicalPrescriptionEdition();                                // 10
+        ct.enterMedicineWithGuidelines(metformin, GUIDELINES, 1);
+        ct.removeLine(metformin);                                           // 11
+        ct.confirmDecision('y');                                            // 12
+        ct.modifyDoseInLine(insulin, 2);                                    // 13
+        ct.enterMedicineWithGuidelines(metformin, GUIDELINES, 3);           // 14
+        ct.enterTreatmentEndingDate(daysFromNow(30));                       // 15
+        ct.finishMedicalPrescriptionEdition();                              // 16
+        ct.stampeeSignature();                                              // 17
+        MedicalPrescription validated = ct.sendHistoryAndPrescription();    // 18
+        ct.accessMedicalScheduling();                                       // 22
+        ct.setNextRevision(daysFromNow(30), LocalTime.of(9, 0), DOCTOR, cip, ILLNESS); // 25
+        ct.finishRevision();                                                // 29
+
+        assertEquals("Results show a slight improvement\nPatient feels better", hce.getHistory());
+        assertEquals(2, presc.getLine(insulin).getGuideline().getPosology().getDose());
+        assertEquals(3, presc.getLine(metformin).getQuantity());
+        assertEquals(signature, presc.geteSign());
+        assertSame(presc, hns.sentPrescription);
+        assertSame(registered, validated);
+        assertTrue(scheduling.schedulingAccessed);
+        assertEquals(cip, scheduling.cip);
     }
 
     // ---------- finishRevision ----------

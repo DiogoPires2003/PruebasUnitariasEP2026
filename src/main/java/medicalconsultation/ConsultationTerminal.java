@@ -71,8 +71,11 @@ public class ConsultationTerminal {
         System.out.println(hce);
     }
 
+    // The contract asks for a prescription in edition, but in the DSS this event (9) comes
+    // before initMedicalPrescriptionEdition (10): both situations are accepted
     public void enterMedicalAssessInHistory(String assess) throws ProceduralException {
-        checkEditing();
+        if (state != State.IN_REVISION && state != State.EDITING_PRESCRIPTION)
+            throw new ProceduralException("No revision in progress");
         hce.addMedicalHistoryAnnotations(assess);
         System.out.println(hce);
     }
