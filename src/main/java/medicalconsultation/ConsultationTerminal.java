@@ -126,7 +126,6 @@ public class ConsultationTerminal {
     public void enterTreatmentEndingDate(Date date) throws
             IncorrectEndingDateException, ProceduralException {
         checkEditing();
-        if (treatmentPeriodSet) throw new ProceduralException("Treatment period already set");
         setPrescDateAndEndDate(date);
         System.out.println(mPresc);
     }

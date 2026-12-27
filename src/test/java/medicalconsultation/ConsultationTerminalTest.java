@@ -382,10 +382,22 @@ class ConsultationTerminalTest {
         }
 
         @Test
-        void periodAlreadySet() throws Exception {
+        void secondDateReplacesFirst() throws Exception {
             startEdition();
             ct.enterTreatmentEndingDate(daysFromNow(30));
-            assertThrows(ProceduralException.class, () -> ct.enterTreatmentEndingDate(daysFromNow(60)));
+            Date newDate = daysFromNow(60);
+            ct.enterTreatmentEndingDate(newDate);
+            assertEquals(newDate, presc.getEndDate());
+        }
+
+        @Test
+        void wrongSecondDateKeepsFirst() throws Exception {
+            startEdition();
+            Date first = daysFromNow(30);
+            ct.enterTreatmentEndingDate(first);
+            assertThrows(IncorrectEndingDateException.class,
+                    () -> ct.enterTreatmentEndingDate(daysFromNow(1)));
+            assertEquals(first, presc.getEndDate());
         }
     }
 
